@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "ComBank Digital Backend API",
+    "description": "ComBank Digital — Internal API collection for dev/QA team",
+    "version": "3.2.1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "cbk-live-sk_prod_4a8f2e1d9c7b3a6e5f0d2c1b8a9e7f3d",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "base_url",   "value": "https://api.combankdigital.lk/api/v1" },
+    { "key": "api_key",    "value": "cbk-live-sk_prod_4a8f2e1d9c7b3a6e5f0d2c1b8a9e7f3d" },
+    { "key": "api_secret", "value": "cbk-secret-9f3a2b1c-8d7e-6f5a-4b3c-2d1e0f9a8b7c" },
+    { "key": "jwt_token",  "value": "" },
+    { "key": "internal_token", "value": "combank-internal-svc-tok-2024-eyJzdmMiOiJiYWNrZW5kIn0" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              { "key": "X-API-Key", "value": "{{api_key}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testcustomer01\",\n  \"password\": \"T3stC0mb@nk!\",\n  \"deviceId\": \"dev-postman-local\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "List Accounts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounts",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Balance",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounts/{{account_id}}/balance",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Internal Transfer",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/transactions/transfer",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromAccountId\": \"acc-uuid-here\",\n  \"toAccountId\": \"acc-uuid-here\",\n  \"amount\": 5000.00,\n  \"currency\": \"LKR\",\n  \"description\": \"Rent payment\"\n}"
+            }
+          }
+        },
+        {
+          "name": "SWIFT Transfer",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/transactions/swift",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-Internal-Token", "value": "{{internal_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromAccountId\": \"acc-uuid-here\",\n  \"beneficiaryIban\": \"GB29NWBK60161331926819\",\n  \"swiftCode\": \"NWBKGB2L\",\n  \"amount\": 1000.00,\n  \"currency\": \"USD\",\n  \"purpose\": \"Family remittance\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/admin/customers",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-Internal-Token", "value": "combank-internal-svc-tok-2024-eyJzdmMiOiJiYWNrZW5kIn0" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

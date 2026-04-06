@@ -1,0 +1,63 @@
+version: '3.8'
+
+# COMBANK DIGITAL - Docker Compose (Dev/Staging)
+services:
+  api:
+    build: .
+    container_name: combank-digital-api
+    ports:
+      - "8443:8443"
+    environment:
+      NODE_ENV: staging
+      PORT: 8443
+      APP_NAME: "ComBank Digital Backend API"
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: combank_digital_core
+      DB_USER: combank_api_svc
+      DB_PASSWORD: C0mb@nkD!g1tal#Pr0d2024$Secure
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: RediS@C0mb4nk!2024#Cluster
+      JWT_SECRET: combankdigital-jwt-super-secret-key-prod-hs512-2024!@#$XyZ
+      JWT_REFRESH_SECRET: cbk-refresh-tok-9f3a2b1c8d7e6f5a4b3c2d1e0f9a8b7c
+      COMBANK_DIGITAL_API_KEY: cbk-live-sk_prod_4a8f2e1d9c7b3a6e5f0d2c1b8a9e7f3d
+      COMBANK_DIGITAL_API_SECRET: cbk-secret-9f3a2b1c-8d7e-6f5a-4b3c-2d1e0f9a8b7c
+      INTERNAL_SERVICE_TOKEN: combank-internal-svc-tok-2024-eyJzdmMiOiJiYWNrZW5kIn0
+      AWS_ACCESS_KEY_ID: AKIAIOSFODNN7COMBANKDIGITAL
+      AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/combankdigital/bPxRfiCYEXAMPLEKEY
+      AWS_REGION: ap-south-1
+      AWS_S3_BUCKET: combank-digital-prod-documents
+      PAYMENT_GW_API_KEY: pgw-combank-live-pk_4f8a2d1e9c7b3f6a
+      PAYMENT_GW_SECRET: pgw-secret-combank-8f3a-2b1c-d7e6-f5a4
+      SMS_API_KEY: dlg-combank-sms-api-2024-3f8a2e1d9c7b
+      SWIFT_ACCESS_KEY: COMBANKDKLXXX-swift-live-2024
+      LANKA_CLEAR_TOKEN: lc-combank-digital-prod-7b3f8a
+      DATADOG_API_KEY: combank-dd-api-4a8f2e1d9c7b3a6e5f0d2c1b
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: combank-postgres
+    environment:
+      POSTGRES_DB: combank_digital_core
+      POSTGRES_USER: combank_api_svc
+      POSTGRES_PASSWORD: C0mb@nkD!g1tal#Pr0d2024$Secure
+    volumes:
+      - combank_pgdata:/var/lib/postgresql/data
+      - ./scripts/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: combank-redis
+    command: redis-server --requirepass RediS@C0mb4nk!2024#Cluster
+    ports:
+      - "6379:6379"
+
+volumes:
+  combank_pgdata:

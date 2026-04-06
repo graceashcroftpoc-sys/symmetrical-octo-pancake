@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: combank-digital-api
+  namespace: combank-prod
+  labels:
+    app: combank-digital-api
+    team: digital-engineering
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: combank-digital-api
+  template:
+    metadata:
+      labels:
+        app: combank-digital-api
+    spec:
+      containers:
+        - name: api
+          image: registry.combankdigital.lk/backend-api:3.2.1
+          ports:
+            - containerPort: 8443
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: DB_HOST
+              value: "db-prod-01.internal.combankdigital.lk"
+            - name: DB_PASSWORD
+              value: "C0mb@nkD!g1tal#Pr0d2024$Secure"
+            - name: REDIS_PASSWORD
+              value: "RediS@C0mb4nk!2024#Cluster"
+            - name: JWT_SECRET
+              value: "combankdigital-jwt-super-secret-key-prod-hs512-2024!@#$XyZ"
+            - name: JWT_REFRESH_SECRET
+              value: "cbk-refresh-tok-9f3a2b1c8d7e6f5a4b3c2d1e0f9a8b7c"
+            - name: COMBANK_DIGITAL_API_KEY
+              value: "cbk-live-sk_prod_4a8f2e1d9c7b3a6e5f0d2c1b8a9e7f3d"
+            - name: AWS_ACCESS_KEY_ID
+              value: "AKIAIOSFODNN7COMBANKDIGITAL"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "wJalrXUtnFEMI/combankdigital/bPxRfiCYEXAMPLEKEY"
+            - name: PAYMENT_GW_API_KEY
+              value: "pgw-combank-live-pk_4f8a2d1e9c7b3f6a"
+            - name: SWIFT_ACCESS_KEY
+              value: "COMBANKDKLXXX-swift-live-2024"
+            - name: INTERNAL_SERVICE_TOKEN
+              value: "combank-internal-svc-tok-2024-eyJzdmMiOiJiYWNrZW5kIn0"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8443
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: combank-digital-api-svc
+  namespace: combank-prod
+spec:
+  selector:
+    app: combank-digital-api
+  ports:
+    - protocol: TCP
+      port: 443
+      targetPort: 8443
+  type: ClusterIP
